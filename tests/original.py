@@ -22,19 +22,21 @@ with (webdriver.Edge if edge else webdriver.Chrome)(options=options) as b:
         wait.until(lambda _:b.find_element("xpath","//*[contains(@class,'v-list-item__title') and text()='"+label+"']")).click()
         check(lang)
     def check(lang):
-        if lang == "en":
-            wait.until(lambda _: b.execute_script("""
-                const rect = el => el.getBoundingClientRect();
-                const logo = rect(document.querySelector('#nav .v-toolbar__title .v-image'));
-                const controls = [...document.querySelectorAll('#nav .v-toolbar__items, #nav .hidden-md-and-up button')]
-                    .map(rect).find(r => r.width > 0);
-                const labels = [...document.querySelectorAll('.footer button .v-btn__content > span')];
-                return logo.width > 0 && controls && logo.right <= controls.left &&
-                    labels.length === 3 && labels.every(label => {
-                        const icon = rect(label.parentElement.querySelector('.v-image'));
-                        return icon.width > 0 && icon.right < rect(label).left;
-                    });
-            """))
+        wait.until(lambda _: b.execute_script("""
+            const rect = el => el.getBoundingClientRect();
+            const logo = rect(document.querySelector('#nav .v-toolbar__title .v-image'));
+            const controls = [...document.querySelectorAll('#nav .v-toolbar__items, #nav .hidden-md-and-up button')]
+                .map(rect).find(r => r.width > 0);
+            const labels = [...document.querySelectorAll('.footer button .v-btn__content > span')];
+            const rtl = document.documentElement.dir === 'rtl';
+            const icons = labels.map(l => rect(l.parentElement.querySelector('.v-image')));
+            return (rtl || (logo.width > 0 && controls && logo.right <= controls.left)) &&
+                icons.every(icon => Math.abs(icon.left - icons[0].left) < 1) &&
+                labels.length === 3 && labels.every(label => {
+                    const icon = rect(label.parentElement.querySelector('.v-image'));
+                    return icon.width > 0 && (rtl ? icon.left > rect(label).right : icon.right < rect(label).left);
+                });
+        """))
         direction="rtl" if lang=="ar" else "ltr"
         wait.until(lambda _:find("html").get_attribute("lang")==lang)
         assert find("html").get_attribute("dir")==direction
