@@ -37,12 +37,12 @@
             offset="2"
         >
           <v-btn text>
-                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+                      <span :class="$vuetify.rtl ? 'me-2' : 'ms-2 order-1'"   style="font-size: 1rem; color: #fff; " >
             {{ $t('emailLink') }}
           </span>
             <v-img
                 class=""
-                max-width="20"
+                width="20" max-width="20" height="20"
                 max-height="20"
                 :src="email">
             </v-img>
@@ -60,12 +60,12 @@
 
         >
           <v-btn text>
-                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+                      <span :class="$vuetify.rtl ? 'me-2' : 'ms-2 order-1'"   style="font-size: 1rem; color: #fff; " >
             {{ $t('facebook') }}
           </span>
             <v-img
                 class=""
-                max-width="20"
+                width="20" max-width="20" height="20"
                 max-height="20"
                 :src="facebook">
             </v-img>
@@ -83,12 +83,12 @@
 
         >
           <v-btn text>
-                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+                      <span :class="$vuetify.rtl ? 'me-2' : 'ms-2 order-1'"   style="font-size: 1rem; color: #fff; " >
             {{ $t('linkedin') }}
           </span>
             <v-img
                 class=""
-                max-width="20"
+                width="20" max-width="20" height="20"
                 max-height="20"
                 :src="linkedin">
             </v-img>

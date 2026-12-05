@@ -70,10 +70,10 @@
         </v-btn>
       </span>
 
-      <v-spacer></v-spacer>
+      <v-spacer :style="{ order: $vuetify.rtl ? 0 : -1 }"></v-spacer>
 
 
-      <v-toolbar-title>
+      <v-toolbar-title :style="{ order: $vuetify.rtl ? 0 : -2 }">
         <v-img
             class="mx-3 mx-md-1"
             max-height="90%"
