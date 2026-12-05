@@ -1,0 +1,38 @@
+name: Docker and Laravel contract
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --pull -t research-ui .
+      - uses: actions/checkout@v4
+        with:
+          repository: SHAFIEEJAD/easy-research-backend-refactored-v2
+          ref: 282d462716264e4ed878503e28aa67db6b1e4951
+          path: backend
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite
+      - run: composer install --working-dir=backend --no-interaction
+      - name: Test through the container
+        run: |
+          set -eu
+          export DB_CONNECTION=sqlite DB_DATABASE="$RUNNER_TEMP/research.sqlite" APP_ENV=testing APP_DEBUG=false APP_KEY="base64:$(openssl rand -base64 32)"
+          touch "$DB_DATABASE"
+          echo "require '$PWD/tests/providers.php';" >> backend/routes/api.php
+          cd backend
+          php artisan migrate --force
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/backend.log" 2>&1 &
+          cd ..
+          docker run -d --name ui --network host --read-only --cap-drop=ALL --security-opt=no-new-privileges -e BACKEND_UPSTREAM=127.0.0.1:8000 research-ui
+          curl --retry 15 --retry-all-errors --fail http://localhost:8080/health
+          curl -fsSI http://localhost:8080/ | grep -i content-security-policy
+          curl -fsS http://localhost:8080/app.mjs >/dev/null
+          curl --retry 10 --retry-all-errors -fsS http://localhost:8080/api/articles >/dev/null
+          node tests/contract.mjs
+      - if: failure()
+        run: docker logs ui 2>/dev/null || true
