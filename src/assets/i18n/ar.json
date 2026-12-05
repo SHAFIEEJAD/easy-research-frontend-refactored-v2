@@ -1,0 +1,16 @@
+{
+  "navHome": "الرئيسية",
+  "navMission": "رؤيتنا",
+  "navReports": "تقارير",
+  "navDonate": "دعم المشروع",
+  "navLogOut": "الخروج",
+  "Language": "اللغة",
+  "navSignUp": "التسجيل",
+  "formFirstName": "الاسم",
+  "formLastName": "الكنية",
+  "formEmail": "البريد الالكتروني",
+  "formPhone": "الهاتف",
+  "formPassword": "كلمة السر",
+  "formConfirmPassword": "تأكيد كلمة السر",
+  "formSignIn": "تسجيل الدخول"
+}

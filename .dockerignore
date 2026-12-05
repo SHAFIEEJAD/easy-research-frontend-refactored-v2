@@ -4,3 +4,9 @@
 !start.sh
 !public/
 !public/**
+
+!src/
+!src/**
+!package*.json
+!index.html
+!vite.config.mjs

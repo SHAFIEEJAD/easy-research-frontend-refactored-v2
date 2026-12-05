@@ -13,7 +13,7 @@ with webdriver.Chrome(options=options) as browser:
     def fill(name, value):
         browser.find_element(By.NAME, name).send_keys(value)
 
-    browser.get("http://localhost:8080")
+    browser.get("http://localhost:8080/library.html")
     click("Create account")
     password = uuid.uuid4().hex
     for name, value in {"firstname":"Ada","lastname":"Reader","phone":"123","email":uuid.uuid4().hex+"@example.com","password":password,"password_confirmation":password}.items():

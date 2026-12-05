@@ -1,0 +1,17 @@
+{
+  "navHome": "Home",
+  "navMission": "Mission",
+  "navReports": "Reports",
+  "navDonate": "Donate",
+  "navLogOut": "Log out",
+  "Language": "Language",
+  "navSignUp": "Sign Up",
+  "formFirstName": "First Name",
+  "formLastName": "Last Name",
+  "formEmail": "Email",
+  "formPhone": "Phone",
+  "formPassword": "Password",
+  "formConfirmPassword": "Confirm Password",
+  "formSignIn": "Sign In"
+
+}

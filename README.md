@@ -1,6 +1,8 @@
 # Easy Research Frontend v2
 
-A bilingual English/Arabic research reader for the Laravel v2 backend. Discover CORE records, browse saved public articles, manage your own articles and generate an Arabic glossary. The frontend is a static ES-module app with no npm runtime dependencies or build step. This fresh implementation replaces the legacy Vue/Vuetify client.
+The default UI restores SHAFIEEJAD/easy-research-frontend at 7916dfc, including its Arabic layout, artwork, typography and hover translations. CORE provides abstracts only. The additional public article management interface is available separately at /library.html. Each interface holds its own login in memory. Only the language preference uses local storage.
+
+Docker builds the original Vue 2 and Vuetify 2 components with Vite. Both frameworks are out of support. npm audit flags the Vue template parser and dependent packages. Templates are compiled from trusted source during the build and the browser uses runtime-only Vue. Vuetify requires inline styles. Treat this as a local demo pending framework migration.
 
 ## Run with Docker
 
@@ -17,7 +19,7 @@ Create the `research` network first and attach the Laravel HTTP server to it wit
 
 All browser traffic uses same-origin /api. Register and login consume Laravel's token and user response. Only the Authorization bearer header carries the token. Sign out revokes it on the backend. Refresh drops the local session. Public list uses paginator.data, local details and edits use database id, and CORE search returns external metadata with _id. External search results never use _id as a local article ID. Translation posts JSON with an article string to Laravel and displays the returned article and terms as text. Laravel handles NLP service authentication and provider keys.
 
-The app supports register, login, logout, articles list/show/create/update/delete, CORE search and translation. The client also provides a current-user lookup. The service credentials, old deployment files, browser storage and raw HTML article rendering are excluded. Search and NLP need their respective backend configuration. Public article saves are visible to other users.
+The app supports register, login, logout, articles list/show/create/update/delete, CORE search and translation. The client also provides a current-user lookup. The service credentials, old deployment files, persistent token storage and raw HTML article rendering are excluded. Search and NLP need their respective backend configuration. Public article saves are visible to other users.
 
 ## Verification
 

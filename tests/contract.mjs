@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {createClient} from '../public/api.mjs';
+import {createClient} from '../src/api/client.mjs';
 const send = (path, options) => fetch(new URL(path,'http://127.0.0.1:8080'),options);
 const client = createClient(send);
 const password=randomUUID(), email=randomUUID()+'@example.com';
