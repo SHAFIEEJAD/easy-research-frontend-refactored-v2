@@ -39,13 +39,13 @@
         >
           <h1
               class="text-center header-2-text" style="color: #5e36af">
-            قم بالتسجيل في المنصة لتتمتع بالعديد من الميزات التي نوفرها لمجتمع الباحثين
+            {{ $t('join') }}
           </h1>
 
           <h2
               class="text-center header-3-text" >
-            ليس لديك حساب في منصتنا؟ قم
-            <router-link tag="a" :to="{name: 'SignUp'}" style="color: #41c3fe;">بإنشاء حساب</router-link>
+            {{ $t('noAccount') }}
+            <router-link tag="a" :to="{name: 'SignUp'}" style="color: #41c3fe;">{{ $t('register') }}</router-link>
           </h2>
 
         </v-col>
@@ -61,7 +61,7 @@
             lg="12"
         >
 
-            <v-form
+            <v-form ref="form"
                 @submit.prevent="login"
                 style="max-width: 80%; width: 60% !important; min-width: 60%; margin: 0 auto !important;"
                 ref="form"
@@ -71,23 +71,23 @@
               <v-alert
                   v-if="error"
                   type="error">
-                {{ error }}
+                {{ $error(error) }}
               </v-alert>
 
               <v-text-field
-                  v-model="user.email"
+                  dir="ltr" v-model="user.email"
                   :rules="emailRules"
                   :label="$t('formEmail')"
                   required
               ></v-text-field>
 
               <v-text-field
-                  v-model="user.password"
+                  dir="ltr" v-model="user.password"
                   :label="$t('formPassword')"
                   :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                  :rules="[passwordRules.required, passwordRules.min]"
+                  :rules="nameRules"
                   :type="show1 ? 'text' : 'password'"
-                  hint="At least 8 characters"
+
                   counter
                   @click:append="show1 = !show1"
               ></v-text-field>
@@ -100,7 +100,7 @@
 
               <v-btn
                   color="primary"
-                  class="mr-4"
+                  class="ms-4"
                   type="submit"
                                 >
                 {{ $t('formSignIn') }}
@@ -182,22 +182,7 @@ export default {
     bg02: new URL('../assets/bg02.png', import.meta.url).href,
     valid: true,
 
-    nameRules: [
-      v => !!v || 'Name is required',
-      v => (v && v.length <= 10) || 'Name must be less than 10 characters',
-    ],
-    email: '',
-    emailRules: [
-      v => !!v || 'E-mail is required',
-      v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
-    ],
-    show1: false,
-    password: 'Password',
-    passwordRules: {
-      required: value => !!value || 'Required.',
-      min: v => v.length >= 6 || 'Min 6 characters',
-      emailMatch: () => (`The email and password you entered don't match`),
-    },
+    show1:false,
 
 
   }),
@@ -210,6 +195,7 @@ export default {
     },
 
     async login(){
+      if (!this.$refs.form.validate()) return;
       this.error = null;
 
       try {
@@ -224,7 +210,16 @@ export default {
     }
   },
 
+  watch: {
+    '$vuetify.rtl'() {
+      this.$nextTick(() => this.$refs.form.inputs.forEach(input => input.validate()))
+    }
+  },
   computed: {
+    nameRules(){const msg=this.$t('required');return [v=>!!v || msg]},
+    emailRules(){const msg=this.$t('invalidEmail');return [...this.nameRules,v=>/.+@.+\..+/.test(v)||msg]},
+    passwordRules(){const msg=this.$t('length');return [v=>v.length>=12||msg]},
+    confirmationRules(){const msg=this.$t('mismatch'), password=this.user.password;return [v=>v===password||msg]},
     displayClass() {
       let classString = ''
       return classString

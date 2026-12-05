@@ -1,16 +1,16 @@
 <template >
 
-  <v-container dir="ltr" class="pa-0" fluid >
+  <v-container  class="pa-0" fluid >
 
     <!-- Title Row -->
     <v-row no-gutters
-           dir="ltr"
+
            align="center"
            justify="space-around"
            class="pt-0 mt-16 transparent-body " >
 
       <v-col
-          class="pl-16 mb-4"
+          class="ps-4 ps-md-16 mb-4"
           align-self="start"
           cols="12"
           sm="12"
@@ -19,8 +19,8 @@
       >
 
         <h1
-            class="display-1 mt-6 text-left " style="max-width: 85%;">
-          Enter You Article Down!
+            class="display-1 mt-6 text-start " style="max-width: 85%;">
+          {{ $t('pasteTitle') }}
         </h1>
 
 
@@ -40,7 +40,7 @@
 
     <!-- Card Row -->
     <v-row no-gutters
-           dir="ltr"
+
            align="start"
            class="pt-0 px-10 mt-16 transparent-body " >
 
@@ -58,12 +58,12 @@
         >
 <!--          <ToolTipWord v-show="false" src_word="the end" dist_word="bye" ></ToolTipWord>-->
 
-          <v-textarea
+          <v-textarea dir="auto"
               auto-grow
               name="input-7-1"
-              label="enter your article here."
+              :label="$t('articleText')"
               v-model="article"
-              hint="enter your article here."
+              :hint="$t('articleText')"
           ></v-textarea>
 
 
@@ -87,7 +87,7 @@
               @click="translate"
               color="primary"
               style="width:100%; ">
-            Translate
+            {{ $t('translate') }}
           </v-btn>
 
 
@@ -198,7 +198,7 @@ export default {
     async translate() {
 
 
-      const {data} = await repository.translate({article:this.article}).catch(e=>{alert(e.message);return {}});
+      const {data} = await repository.translate({article:this.article}).catch(e=>{alert(this.$error(e));return {}});
       if (data){
         this.$store.state.translatedSpecificArticle = data;
         await this.$router.push({name:'SpecificArticleResult'});

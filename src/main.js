@@ -21,11 +21,12 @@ Vue.config.ignoredElements=['sr','d']
 Vue.component('GlossaryText',{
   props:['result'],
   render(h){
+    if(!this.result.article) return h('span',[this.$t('noAbstract')])
     const terms=new Map((this.result.terms||[]).map(t=>[t.word,t.translation]))
     const parts=this.result.article.split(/([\p{L}\p{M}]+)/u)
     return h('span',parts.map(word=>{
       const translation=terms.get(word.normalize('NFC').toLowerCase())
-      return translation ? h('sr',{attrs:{tabindex:0}},[word,h('d',[String(translation)])]) : word
+      return translation ? h('sr',{attrs:{tabindex:0}},[word,h('d',{attrs:{lang:'ar',dir:'rtl'}},[String(translation)])]) : word
     }))
   }
 })

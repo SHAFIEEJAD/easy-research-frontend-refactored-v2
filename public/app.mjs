@@ -1,12 +1,23 @@
 import {createClient} from './api.mjs';
 const api = createClient();
 const byId = id => document.getElementById(id);
-let arabic = false, user = null, page = 'discover', revision = 0;
-const say = (en, ar) => arabic ? ar : en;
+const [en,ar] = await Promise.all(['en','ar'].map(lang=>fetch('/'+lang+'.json').then(r=>r.json())));
+let saved;
+try { saved=localStorage.getItem('lang'); } catch {}
+const message=key=>(arabic?ar:en)[key];
+let arabic = saved!=='en', user = null, page = 'discover', revision = 0;
+const captions=new Map();
+function say(en,ar) {
+  const pair=[en,ar];
+  captions.set(en,pair);
+  captions.set(ar,pair);
+  return pair[Number(arabic)];
+}
 const views = {discover:['Discover papers','اكتشف الأبحاث'], library:['Article library','مكتبة المقالات'], glossary:['Arabic glossary','قاموس عربي'], login:['Sign in','تسجيل الدخول'], register:['Create account','إنشاء حساب']};
 const title = key => say(...views[key]);
 function element(tag, text) {
   const node = document.createElement(tag);
+  if(['p','h2','dt','dd','pre'].includes(tag)) node.dir='auto';
   if (text !== undefined) node.textContent = text;
   return node;
 }
@@ -21,7 +32,7 @@ async function run(control, action) {
   control.disabled = true;
   byId('status').textContent = '';
   try { await action(); } catch (error) {
-    if (active === revision) byId('status').textContent = error.message;
+    if (active === revision) byId('status').textContent = message(error.key || 'failed');
     if (user && !api.signedIn()) { user = null; navigate('login'); }
   } finally { control.disabled = false; }
 }
@@ -30,7 +41,7 @@ function form(fields, caption, submit) {
   for (const [name, label, type, limit, value = ''] of fields) {
     const wrapper = element('label',label), input = element(type === 'area' ? 'textarea' : 'input');
     if (type !== 'area') input.type = type;
-    input.name = name; input.required = true; input.maxLength = limit; input.value = value;
+    input.dir=['email','tel','password'].includes(type)?'ltr':'auto'; input.name = name; input.required = true; input.maxLength = limit; input.value = value;
     if (/password/.test(name) && page === 'register') input.minLength = 12;
     wrapper.append(input); box.append(wrapper);
   }
@@ -38,15 +49,28 @@ function form(fields, caption, submit) {
   box.onsubmit = event => {event.preventDefault(); run(go, () => submit(Object.fromEntries(new FormData(box))));};
   return box;
 }
-function navigate(next) {
-  revision++; page = next;
+function navigation(next) {
   document.documentElement.lang = arabic ? 'ar' : 'en';
   document.documentElement.dir = arabic ? 'rtl' : 'ltr';
   const view = byId('view'), nav = byId('nav');
-  view.replaceChildren(); nav.replaceChildren(); byId('status').textContent = ''; byId('heading').textContent = title(next);
+  nav.replaceChildren(); nav.setAttribute('aria-label',message('navigation')); document.querySelector('.eyebrow').textContent='Easy Research · '+message('workspace'); byId('status').textContent = ''; byId('heading').textContent = title(next);
   for (const key of ['discover','library','glossary',...(user ? [] : ['login','register'])]) nav.append(button(title(key),()=>navigate(key)));
   if (user) nav.append(button(say('Sign out','خروج'),async()=>{await api.logout();user=null;navigate('discover');}));
-  nav.append(button(arabic?'English':'العربية',()=>{arabic=!arabic;navigate(page);}));
+  nav.append(button(arabic?'English':'العربية',()=>{arabic=!arabic;try{localStorage.setItem('lang',arabic?'ar':'en')}catch{}
+    navigation(page);
+    // Keep draft inputs and results intact when changing language.
+    for(const el of view.querySelectorAll('button,label,section')) {
+      const text=el.firstChild;
+      if(text?.nodeType===Node.TEXT_NODE && captions.has(text.data))
+        text.data=captions.get(text.data)[Number(arabic)];
+    }
+  }));
+}
+function navigate(next) {
+  revision++; page = next;
+  navigation(next);
+  const view = byId('view');
+  view.replaceChildren();
   const output = element('section');
   if (next === 'discover') view.append(form([['query',say('Paper title or topic','العنوان أو الموضوع'),'search',200]],say('Search CORE','بحث'),async fields=>{
     const records = await api.search(fields.query);
@@ -62,7 +86,7 @@ function navigate(next) {
       if (number<result.last_page) output.append(button(say('Next','التالي'),()=>list(number+1)));
     }
     if(user) view.append(button(say('New public article','مقال عام جديد'),()=>editor(output)));
-    list(1).catch(error=>output.textContent=error.message);
+    list(1).catch(error=>output.textContent=message(error.key || 'failed'));
   }
   if (next === 'glossary') {
     if (!user) view.append(button(title('login'),()=>navigate('login')));

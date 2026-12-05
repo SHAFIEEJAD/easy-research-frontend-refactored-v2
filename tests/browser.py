@@ -14,6 +14,7 @@ with webdriver.Chrome(options=options) as browser:
         browser.find_element(By.NAME, name).send_keys(value)
 
     browser.get("http://localhost:8080/library.html")
+    click("English")
     click("Create account")
     password = uuid.uuid4().hex
     for name, value in {"firstname":"Ada","lastname":"Reader","phone":"123","email":uuid.uuid4().hex+"@example.com","password":password,"password_confirmation":password}.items():
@@ -22,6 +23,9 @@ with webdriver.Chrome(options=options) as browser:
     click("New public article")
     fill("title", "Rendering check")
     fill("fullText", "<em>Untrusted markup</em>")
+    click("العربية")
+    assert browser.find_element(By.NAME,"title").get_attribute("value") == "Rendering check"
+    click("English")
     click("Save publicly")
     click("Read article")
     wait.until(lambda driver: "<em>Untrusted markup</em>" in driver.find_element(By.ID, "view").text)

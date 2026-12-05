@@ -23,7 +23,7 @@
 
         <h1 style="color: #5e36af"
             class="mt-12 text-center">
-          نتيجة البحث عن: "{{ query }}"
+          {{ $t('results') }} «<bdi>{{ query }}</bdi>»
         </h1>
 
 
@@ -48,6 +48,7 @@
 
 
 
+      <v-col v-if="!loading && articles && !articles.length" class="text-center">{{ $t("empty") }}</v-col>
       <v-col v-for="item in articles" :key="item._id"
           order="last"
           order-lg="first"
@@ -60,7 +61,7 @@
           lg="12"
       >
         <v-sheet v-if="loading"
-                 dir="ltr"
+
                  style="min-width: 100%;  border-radius: 0.5rem;"
                  color="lighten-4"
                  class="pa-3 v-card v-sheet theme--light"
@@ -76,26 +77,26 @@
 
           <v-card v-else
           >
-            <v-card-text dir="ltr">
-              <div>{{ item.publisher ? item.publisher : "Publisher name isn't available"  }}</div>
+            <v-card-text >
+              <div><bdi>{{ item.publisher || $t("unavailable") }}</bdi></div>
               <h1 class="my-3 text--primary">
-                {{ item.title }}
+                <bdi>{{ item.title }}</bdi>
               </h1>
-              <p>{{ item.datePublished }}</p>
+              <p><bdi>{{ item.datePublished }}</bdi></p>
               <div>
-                Authors:&nbsp;
+                {{ $t('authors') }}:
                 <div v-for="(v, i) in item.authors" :key="i" style="display: inline !important;">
                   <span v-if="i === item.authors.length -1" >
-                    {{ v }}
+                    <bdi>{{ v }}</bdi>
                   </span>
                   <span v-else>
-                    {{ v }} &nbsp;-&nbsp;
+                    <bdi>{{ v }}</bdi> &nbsp;-&nbsp;
                   </span>
 
                 </div>
               </div>
               <div class="text--primary">
-                {{ item.description }}
+                <bdi>{{ item.description }}</bdi>
               </div>
             </v-card-text>
             <v-card-actions>
@@ -105,7 +106,7 @@
                   :id="item._id"
                   @click="showDetails(item._id)"
               >
-                قراءة البحث
+                {{ $t('read') }}
               </v-btn>
             </v-card-actions>
           </v-card>
@@ -160,15 +161,13 @@ export default {
     next();
   },
   methods: {
-    changeRTL () {
-      this.$vuetify.rtl = false;
-    },
+
 
     async getArticles (query) {
       this.query = query;
       this.loading = true;
 
-      const {data} = await repository.search(this.query).catch(e=>{alert(e.message);return {data:[]}});
+      const {data} = await repository.search(this.query).catch(e=>{alert(this.$error(e));return {data:[]}});
       if (data){
         this.articles = data;
         this.$store.state.searchResult = data;

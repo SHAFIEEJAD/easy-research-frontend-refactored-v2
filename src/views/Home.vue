@@ -41,18 +41,18 @@
           <h1
 
               class="text-center header-2-text" style="color: #5e36af">
-            المفردات الجديدة و صعوبات اللغة لن تشكل لك عائقا بعد اليوم في البحث العلمي و قراءة المنشورات العلمية بلغات أخرى!
+            {{ $t('headline') }}
           </h1>
           <h2 class="mt-2 mb-5 text-center text--secondary" style="color: #41c3fe">
-            استخدم easy research للحصول على ترجمة فورية أثناء قرائتك لأي بحث علمي
+            {{ $t('intro') }}
           </h2>
 
           <v-text-field
               style="width: 70%;"
               class="mx-auto"
-              label="أدخل عنوان الورقة البحثية أو الموضوع أو اسم المؤلف"
+              :label="$t('search')"
               placeholder=""
-              v-model="searchQuery"
+              dir="auto" v-model="searchQuery"
               @keyup.enter="search"
               filled
               rounded
@@ -61,8 +61,8 @@
 
           <h2
               class="text-center header-3-text" >
-            لم تجد ما تبحث عنه؟ قم
-            <router-link tag="a" :to="{name: 'SpecificArticleForm'}" style="color: #41c3fe;">بترجمة مقالة خارجية</router-link>
+            {{ $t('missing') }}
+            <router-link tag="a" :to="{name: 'SpecificArticleForm'}" style="color: #41c3fe;">{{ $t('paste') }}</router-link>
           </h2>
 
         </v-col>
@@ -83,7 +83,7 @@
         >
 
           <v-img
-              class="float-lg-left float-md-left mx-auto ml-lg-10"
+              class="float-lg-end float-md-end mx-auto me-lg-10"
               width="70%"
               :src="bg_01">
           </v-img>
@@ -117,7 +117,7 @@
             lg="4"
         >
           <v-img
-              class="float-lg-right float-md-right mx-auto mr-lg-10"
+              class="float-lg-start float-md-start mx-auto ms-lg-10"
               width="70%"
               :src="bg_02">
           </v-img>
@@ -132,7 +132,7 @@
                lg="6"
         >
           <h1 class="text-center header-2-text">
-            خدمتنا تهدف الى تمكين المتعلمين الذين لم تسنح لهم الفرصة لاتقان اللغات الأجنبية من حقهم في مواصلة التعلم و تجاوز هذه الصعوبة
+            {{ $t('mission') }}
           </h1>
 
         </v-col>
@@ -164,10 +164,10 @@
         >
 
           <h1 class="mt-5 mb-5 header-text text-center" style="color: #5e36af">
-            عدد المستخدمين
+            {{ $t('users') }}
           </h1>
           <h2 class="mt-5 mb-5 header-2-text text-center">
-            65464
+            <bdi class="report-count" dir="ltr">{{ $t('userCount') }}</bdi>
           </h2>
 
         </v-col>
@@ -195,10 +195,10 @@
         >
 
           <h1 class="mt-5 mb-5 header-text text-center" style="color: #5e36af">
-            عدد المنشورات
+            {{ $t('papers') }}
           </h1>
           <h2 class="mt-5 mb-5 header-2-text  text-center">
-            65465041
+            <bdi class="report-count" dir="ltr">{{ $t('paperCount') }}</bdi>
           </h2>
 
         </v-col>
@@ -230,7 +230,7 @@
             lg="4"
         >
           <v-img
-              class="float-lg-right float-md-right mx-auto mr-lg-10"
+              class="float-lg-start float-md-start mx-auto ms-lg-10"
               width="70%"
               :src="bg_04">
           </v-img>
@@ -247,7 +247,7 @@
             lg="6"
         >
           <h1 class="header-text mt-5 mb-5 text-center">
-            تبرع لتدعم حق التعليم
+            {{ $t('donate') }}
           </h1>
 
           <v-row>
@@ -270,7 +270,7 @@
                   width="160"
                   height="60"
               >
-                <span class="ml-2" >
+                <span class="me-2" >
                   Patreon
                 </span>
                 <v-img

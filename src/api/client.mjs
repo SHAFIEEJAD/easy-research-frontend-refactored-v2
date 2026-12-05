@@ -11,7 +11,12 @@ export function createClient(send = fetch) {
     const data = await response.json().catch(() => null);
     if (!response.ok || data === null) {
       const validation = response.status === 422 && data?.errors ? Object.values(data.errors).flat().join(' ') : '';
-      throw new Error(validation || 'Request failed (' + response.status + ')');
+      const status=response.status;
+      const key=status===429?'limited':status>=500?'service':
+        path==='login' && [401,422].includes(status)?'credentials':
+        status===401?'expired':status===422 && /already been taken/.test(validation)?'taken':
+        status===422?'invalid':'failed';
+      throw Object.assign(new Error(validation || 'Request failed (' + status + ')'), {key});
     }
     return data;
   }
@@ -32,7 +37,7 @@ export function createClient(send = fetch) {
     user: () => request('user'),
     search(title) {
       title = title.trim();
-      if (!title || title.length > 200 || /[\/\\]/.test(title) || ['.', '..'].includes(title)) throw new Error('Enter a search phrase without slashes');
+      if (!title || title.length > 200 || /[\/\\]/.test(title) || ['.', '..'].includes(title)) throw Object.assign(new Error('Invalid search'),{key:'phrase'});
       return request('articles/search/' + encodeURIComponent(title));
     },
     list: (page = 1) => request('articles?per_page=20&page=' + encodeURIComponent(page)),

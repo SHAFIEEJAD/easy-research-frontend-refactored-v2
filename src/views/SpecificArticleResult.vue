@@ -1,16 +1,16 @@
 <template >
 
-  <v-container v-if="article !== null"  dir="ltr" class="pa-0" fluid >
+  <v-container v-if="article !== null"   class="pa-0" fluid >
 
     <!-- Title Row -->
     <v-row no-gutters
-           dir="ltr"
+
            align="center"
            justify="space-around"
            class="pt-0 mt-16 transparent-body " >
 
       <v-col
-          class="pl-16 mb-4"
+          class="ps-4 ps-md-16 mb-4"
           align-self="start"
           cols="12"
           sm="12"
@@ -19,15 +19,15 @@
       >
 
         <h1 v-if="article !== null"
-            class="display-1 mt-6 text-left " style="max-width: 85%;">
-          This is a specific article.
+            class="display-1 mt-6 text-start " style="max-width: 85%;">
+          {{ $t('pasted') }}
         </h1>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -35,10 +35,9 @@
           lg="6"
       >
 
-        <div class="text--primary pl-6 mt-1 mb-2 text-left">
+        <div class="text--primary ps-2 ps-md-6 mt-1 mb-2 text-start">
 
-          Authors:
-          not available
+          {{ $t('authors') }}: {{ $t('unavailable') }}
 
         </div>
 
@@ -47,7 +46,7 @@
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -56,15 +55,15 @@
       >
 
         <p
-            class="text--primary pl-6 mt-1 mb-2 text-left">
-          Journal: not available
+            class="text--primary ps-2 ps-md-6 mt-1 mb-2 text-start">
+          {{ $t('journal') }}: {{ $t('unavailable') }}
         </p>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -73,15 +72,15 @@
       >
 
         <p
-            class="text--secondary pl-6 mt-1 mb-2 text-left">
-          Publish Date: not available
+            class="text--secondary ps-2 ps-md-6 mt-1 mb-2 text-start">
+          {{ $t('date') }}: {{ $t('unavailable') }}
         </p>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -90,7 +89,7 @@
       >
 
         <p
-            class="text--secondary pl-6 mt-1 mb-2 text-left">
+            class="text--secondary ps-2 ps-md-6 mt-1 mb-2 text-start">
 <!--          Article Language: unknown-->
         </p>
 
@@ -108,7 +107,7 @@
 
     <!-- Card Row -->
     <v-row no-gutters
-           dir="ltr"
+
            align="start"
            class="pt-0 px-10 mt-16 transparent-body " >
 
@@ -128,7 +127,7 @@
 
           <v-card-text v-if="article !== null">
 
-            <div id="spt" style="font-size: 1.7em; line-height: 2rem; font-weight: normal;"><GlossaryText v-if="article" :result="article" /></div>
+            <div id="spt" dir="auto" style="font-size: 1.7em; line-height: 2rem; font-weight: normal;"><GlossaryText v-if="article" :result="article" /></div>
 
 
           </v-card-text>
@@ -154,7 +153,7 @@
           <v-card-text>
 
             <div class="text--primary" style="font-size: 1.8em; line-height: 2rem;">
-              Translate Words Here:
+              {{ $t('lookup') }}
             </div>
           </v-card-text>
 
@@ -162,7 +161,7 @@
               background-color="#E0F7FA"
               style="width: 95%;"
               class="mx-auto"
-              label="ترجم" v-model="lookup" @keyup.enter="translateWord" :hint="meaning" persistent-hint
+              :label="$t('word')" dir="auto" v-model="lookup" @keyup.enter="translateWord" :hint="lookupError ? $error(lookupError) : meaning === '' ? $t('noTerms') : meaning || ''"  persistent-hint
               placeholder=""
               filled
               rounded
@@ -271,7 +270,7 @@ export default {
   components:{
     // ToolTipWord
   },
-  data: () => ({ lookup:'', meaning:'',
+  data: () => ({ lookup:'', meaning:null, lookupError:null,
     cards: 10,
     article:null,
     componentKey: 0,
@@ -295,8 +294,8 @@ export default {
       if(!word) return
       try {
         const result=await this.$translate(word)
-        this.meaning=result.terms.map(t=>t.translation).join('، ') || 'لا توجد ترجمة'
-      } catch(error){this.meaning=error.message}
+        this.lookupError=null; this.meaning=result.terms.map(t=>t.translation).join('، ')
+      } catch(error){this.lookupError=error}
     },
     getArticle(id) {
       this.id = id;

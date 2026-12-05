@@ -8,7 +8,9 @@ import 'vuetify/dist/vuetify.min.css'
 
 Vue.use(Vuetify)
 
+import ar from 'vuetify/lib/locale/ar'
 const opts = {
+    lang:{locales:{ar}},
     rtl: true,
 
 }

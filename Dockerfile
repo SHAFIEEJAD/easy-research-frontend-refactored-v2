@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
 COPY . .
-RUN npm run build && cp src/api/client.mjs dist/api.mjs
+RUN npm run build && cp src/api/client.mjs dist/api.mjs && cp src/assets/i18n/*.json dist/
 
 FROM alpine:latest
 RUN apk upgrade --no-cache && apk add --no-cache nginx ca-certificates

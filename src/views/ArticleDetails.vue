@@ -3,9 +3,9 @@
   <v-sheet v-if="loading && !article"
            max-width="90%"
            width="85%"
-           dir="ltr"
-           style="position: absolute; left: 3rem;"
-           class="pt-15 ml-8 mt-16 transparent-body pa-3 " >
+
+           style="position: absolute; inset-inline-start: 3rem;"
+           class="pt-15 ms-8 mt-16 transparent-body pa-3 " >
     <v-skeleton-loader
         class="mx-auto"
         type="article, text@6"
@@ -13,17 +13,17 @@
     ></v-skeleton-loader>
   </v-sheet>
 
-  <v-container v-else   dir="ltr" class="pa-0" fluid >
+  <v-container v-else    class="pa-0" fluid >
 
     <!-- Title Row -->
     <v-row  no-gutters
-           dir="ltr"
+
            align="center"
            justify="space-around"
            class="pt-0 mt-16 transparent-body " >
 
       <v-col
-          class="pl-16 mb-4"
+          class="ps-4 ps-md-16 mb-4"
           align-self="start"
           cols="12"
           sm="12"
@@ -32,15 +32,15 @@
       >
 
         <h1 v-if="article !== null"
-            class="display-1 mt-6 text-left " style="max-width: 85%;">
-          {{ article.title }}
+            class="display-1 mt-6 text-start " style="max-width: 85%;">
+          <bdi>{{ article.title }}</bdi>
         </h1>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -48,15 +48,15 @@
           lg="6"
       >
 
-        <div class="text--primary pl-6 mt-1 mb-2 text-left">
+        <div class="text--primary ps-2 ps-md-6 mt-1 mb-2 text-start">
 
-          Authors:
+          {{ $t('authors') }}:
           <div v-for="(v, i) in article.authors" :key="i" style="display: block !important;">
                   <span v-if="i === article.authors.length -1">
-                    {{ v }}
+                    <bdi>{{ v }}</bdi>
                   </span>
             <span v-else>
-                    {{ v }} &nbsp;-&nbsp;
+                    <bdi>{{ v }}</bdi> &nbsp;-&nbsp;
                   </span>
 
           </div>
@@ -68,7 +68,7 @@
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -77,15 +77,15 @@
       >
 
         <p
-            class="text--primary pl-6 mt-1 mb-2 text-left">
-          Journal: {{ article.publisher }}
+            class="text--primary ps-2 ps-md-6 mt-1 mb-2 text-start">
+          {{ $t('journal') }}: <bdi>{{ article.publisher || $t('unavailable') }}</bdi>
         </p>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -94,15 +94,15 @@
       >
 
         <p
-            class="text--secondary pl-6 mt-1 mb-2 text-left">
-          Publish Date: {{ article.datePublished  }}
+            class="text--secondary ps-2 ps-md-6 mt-1 mb-2 text-start">
+          {{ $t('date') }}: <bdi>{{ article.datePublished || $t('unavailable') }}</bdi>
         </p>
 
 
       </v-col>
 
       <v-col
-          class="pl-16"
+          class="ps-4 ps-md-16"
           align-self="start"
           cols="12"
           sm="12"
@@ -111,7 +111,7 @@
       >
 
         <p
-            class="text--secondary pl-6 mt-1 mb-2 text-left">
+            class="text--secondary ps-2 ps-md-6 mt-1 mb-2 text-start">
 <!--          Article Language: unknown-->
         </p>
 
@@ -129,7 +129,7 @@
 
     <!-- Card Row -->
     <v-row v-if="article !== null" no-gutters
-           dir="ltr"
+
            align="start"
            class="pt-0 px-10 mt-16 transparent-body " >
 
@@ -149,7 +149,7 @@
 
           <v-card-text v-if="article !== null">
 
-            <div id="spt" style="font-size: 1.7em; line-height: 2rem; font-weight: normal;"><GlossaryText v-if="article" :result="article" /></div>
+            <div id="spt" dir="auto" style="font-size: 1.7em; line-height: 2rem; font-weight: normal;"><GlossaryText v-if="article" :result="article" /></div>
 
 
           </v-card-text>
@@ -175,7 +175,7 @@
           <v-card-text>
 
             <div class="text--primary" style="font-size: 1.8em; line-height: 2rem;">
-              Translate Words Here:
+              {{ $t('lookup') }}
             </div>
           </v-card-text>
 
@@ -183,7 +183,7 @@
               background-color="#E0F7FA"
               style="width: 95%;"
               class="mx-auto"
-              label="ترجم" v-model="lookup" @keyup.enter="translateWord" :hint="meaning" persistent-hint
+              :label="$t('word')" dir="auto" v-model="lookup" @keyup.enter="translateWord" :hint="lookupError ? $error(lookupError) : meaning === '' ? $t('noTerms') : meaning || ''"  persistent-hint
               placeholder=""
               filled
               rounded
@@ -294,7 +294,7 @@ export default {
   components:{
 
   },
-  data: () => ({ lookup:'', meaning:'',
+  data: () => ({ lookup:'', meaning:null, lookupError:null,
     loading:true,
     article:null,
 
@@ -319,19 +319,19 @@ export default {
       if(!word) return
       try {
         const result=await this.$translate(word)
-        this.meaning=result.terms.map(t=>t.translation).join('، ') || 'لا توجد ترجمة'
-      } catch(error){this.meaning=error.message}
+        this.lookupError=null; this.meaning=result.terms.map(t=>t.translation).join('، ')
+      } catch(error){this.lookupError=error}
     },
     async getArticle(id) {
       this.loading = true;
       this.id = id;
       const row=this.$store.state.searchResult.find(r=>r._id===id)
       if (!row) return this.$router.replace('/')
-      const text=row.description || 'No abstract available.'
+      const text=row.description || ''
       let glossary={article:text,terms:[]}
       if(row.description) {
         try { glossary=(await repository.translate({article:text})).data }
-        catch(error){ alert(error.message) }
+        catch(error){ alert(this.$error(error)) }
       }
       const data={...row,...glossary};
       if (data){

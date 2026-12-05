@@ -3,7 +3,7 @@
   <div id="nav">
     <v-app-bar app :color="bg" :class="navbarShadow" fixed>
 
-      <v-toolbar-items class="hidden-xs-only">
+      <v-toolbar-items class="hidden-sm-and-down">
         <v-btn text :to="{name:'Home', hash:'#start'}">
           <v-icon small left>fa-home</v-icon>
           {{ $t('navHome') }}
@@ -27,7 +27,8 @@
           <v-menu
               transition="slide-x-transition"
               bottom
-              right
+              :right="$vuetify.rtl"
+              :left="!$vuetify.rtl"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn
@@ -63,7 +64,7 @@
 
       </v-toolbar-items>
 
-      <span class="hidden-sm-and-up">
+      <span class="hidden-md-and-up">
         <v-btn @click.stop="drawer = !drawer">
           {{ $t('Menu') }}
         </v-btn>
@@ -88,12 +89,13 @@
     v-model="drawer"
     absolute
     temporary
-    left
+    :right="$vuetify.rtl"
     >
 
     <v-list>
       <v-list-item v-for="(key,hash) in {start:'navHome',mission:'navMission',reports:'navReports',donate:'navDonate'}" :key="hash" :to="'/#'+hash">{{ $t(key) }}</v-list-item>
-      <v-list-item v-if="authenticated" @click="logout">{{ $t('navLogOut') }}</v-list-item>
+      <v-list-item @click="$language($vuetify.rtl ? 'en' : 'ar'); drawer=false">{{ $vuetify.rtl ? 'English' : 'العربية' }}</v-list-item>
+      <v-list-item v-if="authenticated"  @click="logout">{{ $t('navLogOut') }}</v-list-item>
       <v-list-item v-else to="/login">{{ $t('navSignUp') }}</v-list-item>
       </v-list>
     </v-navigation-drawer>
@@ -150,7 +152,7 @@ export default {
         await this.$router.push({name: 'Home'});
       } catch (error){
         console.log("Logout Error:");
-        if (!error._isRouter) alert(error.message);
+        if (!error._isRouter) alert(this.$error(error));
       }
 
     },

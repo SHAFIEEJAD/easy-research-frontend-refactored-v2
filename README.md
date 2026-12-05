@@ -24,3 +24,5 @@ The app supports register, login, logout, articles list/show/create/update/delet
 ## Verification
 
 GitHub Actions builds and runs the Docker image with restricted privileges, starts the published Laravel backend on SQLite, and sends requests through the actual proxy using the same JS client as the browser. Provider calls use deterministic fixtures. No live credentials are needed.
+
+Arabic (RTL) is the default. The language menu switches to English (LTR) and remembers the selection across both interfaces. The reports section uses illustrative static figures, not live analytics.

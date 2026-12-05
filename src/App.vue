@@ -27,6 +27,11 @@
 
 
 
+#spt { text-align: start; white-space: pre-wrap; overflow-wrap: anywhere; }
+#spt d { unicode-bidi: isolate; white-space: normal; }
+.v-application bdi { overflow-wrap: anywhere; }
+.report-count { color: #5e36af; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+.v-application input[dir], .v-application textarea[dir] { text-align: start !important; }
 </style>
 <script>
 import AppHeader from "./components/General/AppHeader";

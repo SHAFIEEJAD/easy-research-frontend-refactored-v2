@@ -9,17 +9,17 @@
              md="4"
              lg="4"
         class=""
-        style="box-sizing: border-box !important;  border-left: white solid 0.2em !important;"
+        style="box-sizing: border-box !important;  border-inline-end: white solid 0.2em !important;"
     >
     <p
         class="text-center text--white"
         style="margin-bottom: 0  !important; min-height: 36px !important; color: #fff; font-size: 1.5rem;">
-      سنكون سعداء بتواصلكم معنا
+      {{ $t('contact') }}
     </p>
     </v-col >
 
     <v-col
-        align-self="left"
+        align-self="start"
              cols="12"
              sm="12"
              md="4"
@@ -28,7 +28,7 @@
       <v-row>
         <v-col
             class="pa-0 mt-4"
-            align="left"
+            align="start"
             align-self="center"
             cols="6"
             sm="6"
@@ -37,8 +37,8 @@
             offset="2"
         >
           <v-btn text>
-                      <span class="ml-2"  style="font-size: 1rem; color: #fff; " >
-            email
+                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+            {{ $t('emailLink') }}
           </span>
             <v-img
                 class=""
@@ -50,7 +50,7 @@
         </v-col>
         <v-col
             class="pa-0"
-            align="left"
+            align="start"
             align-self="center"
             cols="6"
             sm="6"
@@ -60,8 +60,8 @@
 
         >
           <v-btn text>
-                      <span class="ml-2"  style="font-size: 1rem; color: #fff; " >
-            Facebook
+                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+            {{ $t('facebook') }}
           </span>
             <v-img
                 class=""
@@ -73,7 +73,7 @@
         </v-col>
         <v-col
             class="pa-0 mb-3"
-            align="left"
+            align="start"
             align-self="center"
             cols="6"
             sm="6"
@@ -83,8 +83,8 @@
 
         >
           <v-btn text>
-                      <span class="ml-2"  style="font-size: 1rem; color: #fff; " >
-            LinkedIn
+                      <span class="me-2"  style="font-size: 1rem; color: #fff; " >
+            {{ $t('linkedin') }}
           </span>
             <v-img
                 class=""
@@ -148,6 +148,6 @@ html{
   background:#ccc;
 }
 .footer-border{
-  border-right: white solid 0.2em;
+  border-inline-start: white solid 0.2em;
 }
 </style>
