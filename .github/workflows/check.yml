@@ -18,6 +18,7 @@ jobs:
           php-version: '8.4'
           extensions: pdo_sqlite
       - run: composer install --working-dir=backend --no-interaction
+      - run: pip install selenium
       - name: Test through the container
         run: |
           set -eu
@@ -34,5 +35,18 @@ jobs:
           curl -fsS http://localhost:8080/app.mjs >/dev/null
           curl --retry 10 --retry-all-errors -fsS http://localhost:8080/api/articles >/dev/null
           node tests/contract.mjs
+          python tests/browser.py
       - if: failure()
         run: docker logs ui 2>/dev/null || true
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --pull -t research-ui .
+      - uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: research-ui
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
