@@ -8,7 +8,7 @@ Build from this directory:
 
 ```sh
 docker build --pull -t easy-research-frontend .
-docker run --rm --name research-ui --read-only --cap-drop=ALL --security-opt=no-new-privileges --network research -p 127.0.0.1:8080:8080 -e BACKEND_UPSTREAM=backend:8000 easy-research-frontend
+docker run --rm --name research-ui --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m --cap-drop=ALL --security-opt=no-new-privileges --network research -p 127.0.0.1:8080:8080 -e BACKEND_UPSTREAM=backend:8000 easy-research-frontend
 ```
 
 Create the `research` network first and attach the Laravel HTTP server to it with hostname `backend`. Supply a reachable host and port or HTTPS origin for BACKEND_UPSTREAM. Do not include an /api suffix, credentials, or PHP-FPM address. Open http://localhost:8080. For production terminate HTTPS before the frontend and use a trusted private network or verified HTTPS upstream. Rebuild regularly for base-image patches.

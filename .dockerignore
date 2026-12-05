@@ -1,5 +1,6 @@
 **
 !Dockerfile
-!Caddyfile
+!nginx.conf
+!start.sh
 !public/
 !public/**

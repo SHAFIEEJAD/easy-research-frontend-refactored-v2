@@ -29,7 +29,7 @@ jobs:
           php artisan migrate --force
           php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/backend.log" 2>&1 &
           cd ..
-          docker run -d --name ui --network host --read-only --cap-drop=ALL --security-opt=no-new-privileges -e BACKEND_UPSTREAM=127.0.0.1:8000 research-ui
+          docker run -d --name ui --network host --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m --cap-drop=ALL --security-opt=no-new-privileges -e BACKEND_UPSTREAM=127.0.0.1:8000 research-ui
           curl --retry 15 --retry-all-errors --fail http://localhost:8080/health
           curl -fsSI http://localhost:8080/ | grep -i content-security-policy
           curl -fsS http://localhost:8080/app.mjs >/dev/null
