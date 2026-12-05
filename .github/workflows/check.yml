@@ -38,6 +38,7 @@ jobs:
           python tests/browser.py
           sleep 61
           python tests/original.py
+          python tests/drawer.py
       - if: failure()
         run: docker logs ui 2>/dev/null || true
   scan:
