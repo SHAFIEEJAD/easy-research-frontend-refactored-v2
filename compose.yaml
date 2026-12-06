@@ -1,0 +1,62 @@
+x-api: &api
+  build: https://github.com/SHAFIEEJAD/easy-research-backend-refactored-v2.git#956ff661db50bd26780b6b1f0a27e4accc024d49
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &db
+    APP_KEY: ${APP_KEY:?}
+    APP_URL: ${APP_URL:?}
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /db/app.sqlite
+    SESSION_DRIVER: array
+    CACHE_DRIVER: file
+  volumes: [database:/db]
+services:
+  migrate:
+    <<: *api
+    command: ["sh","-ec","umask 077; touch /db/app.sqlite; php artisan migrate --force"]
+    healthcheck:
+      disable: true
+    restart: "no"
+  backend:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      nlp:
+        condition: service_healthy
+    environment:
+      <<: *db
+      TRUSTED_PROXIES: "*"
+      ARTICLE_WRITES: "false"
+      CORE_API_KEY: ${CORE_API_KEY:?}
+      NLP_SERVICE_SECRET: ${NLP_SERVICE_SECRET:?}
+      TRANSLATION_SERVICE_URL: https://nlp:8443/translate
+      NLP_CA_FILE: /trust/nlp.crt
+    volumes: [database:/db, trust:/trust:ro]
+  nlp:
+    build: https://github.com/SHAFIEEJAD/easy-research-nlp-refactored-v2.git#cfc2608a5d5c3fff99ba9a0cdacdfcb8f2373f1d
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: [trust:/trust]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NLP_SERVICE_SECRET: ${NLP_SERVICE_SECRET:?}
+      TRANSLATION_PROVIDER: azure
+      AZURE_TRANSLATOR_KEY: ${AZURE_TRANSLATOR_KEY:?}
+      AZURE_TRANSLATOR_REGION: ${AZURE_TRANSLATOR_REGION:?}
+  frontend:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  database:
+  trust:
