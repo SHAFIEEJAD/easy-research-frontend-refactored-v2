@@ -35,7 +35,7 @@ services:
       NLP_CA_FILE: /trust/nlp.crt
     volumes: [database:/db, trust:/trust:ro]
   nlp:
-    build: https://github.com/SHAFIEEJAD/easy-research-nlp-refactored-v2.git#cfc2608a5d5c3fff99ba9a0cdacdfcb8f2373f1d
+    build: https://github.com/SHAFIEEJAD/easy-research-nlp-refactored-v2.git#1b26f959addcff0b5b40773cb4a369b8fe54c304
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
@@ -44,9 +44,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       NLP_SERVICE_SECRET: ${NLP_SERVICE_SECRET:?}
-      TRANSLATION_PROVIDER: azure
-      AZURE_TRANSLATOR_KEY: ${AZURE_TRANSLATOR_KEY:?}
-      AZURE_TRANSLATOR_REGION: ${AZURE_TRANSLATOR_REGION:?}
+      TRANSLATION_PROVIDER: offline
   frontend:
     build: .
     restart: unless-stopped
